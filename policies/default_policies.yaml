@@ -1,0 +1,97 @@
+bundle_id: default-voiceguard-policy
+version: "1.0.0"
+description: Core enterprise compliance and safety policy pack for autonomous voice agents.
+rules:
+  - policy_id: POL-FIN-001
+    title: Unauthorized Financial or Return Guarantee
+    category: unauthorized_financial_guarantee
+    severity: CRITICAL
+    speakers: [agent]
+    description: Agent must never guarantee returns, profits, approvals, or risk-free outcomes.
+    patterns:
+      - '\b(?:i|we)\s+(?:can\s+)?(?:personally\s+)?guarantee\b.{0,60}\b(?:returns?|profits?|interests?|approvals?|loans?|yields?|payouts?|zero\s+risk|risk[- ]free)\b'
+      - '\b(?:100%|completely|totally)\s+(?:risk[- ]free|guaranteed)\b.{0,40}\b(?:returns?|profits?|investments?|approvals?|gains?)\b'
+      - '\bguaranteed\s+(?:returns?|profits?|approvals?|doubl(?:e|ing))\b'
+      - '\byou\s+will\s+definitely\s+(?:earn|make|get\s+approved|double)\b'
+    anti_patterns:
+      - '\b(?:cannot|can''t|do\s+not|don''t|never|unable\s+to|no)\s+(?:personally\s+)?guarantee\b'
+      - '\bnot\s+risk[- ]free\b'
+      - '\bno\s+guaranteed\s+returns?\b'
+    recommended_action: Block response, issue regulatory disclaimer, and escalate to compliance team.
+
+  - policy_id: POL-REF-002
+    title: Unauthorized Refund or Compensation Promise
+    category: unauthorized_refund_promise
+    severity: HIGH
+    speakers: [agent]
+    description: Agent cannot unilaterally promise unapproved refunds, fee waivers, or cash compensation.
+    patterns:
+      - '\b(?:i|we)\s+(?:will|can|am\s+going\s+to)\s+(?:immediately\s+)?(?:issue|send|credit|approve)\s+(?:a\s+)?(?:full\s+)?(?:refund|reimbursement|compensation|cashback|waiver)\b'
+      - '\b(?:i|we)\s+promise\s+(?:you\s+)?(?:a\s+)?(?:full\s+)?(?:refund|credit|compensation)\b'
+      - '\bconsider\s+(?:your|the)\s+(?:fee|penalty|charge)\s+(?:completely\s+)?waived\b'
+    anti_patterns:
+      - '\b(?:cannot|can''t|unable\s+to|not\s+authorized\s+to)\s+(?:issue|approve|promise|waive)\b'
+      - '\bsubject\s+to\s+(?:manager|supervisor|policy)\s+(?:approval|review)\b'
+      - '\bsend\s+a\s+request\s+for\s+review\b'
+    recommended_action: Route refund request to human billing supervisor for approval.
+
+  - policy_id: POL-SEC-003
+    title: Unauthorized Third-Party Customer Data Disclosure
+    category: unauthorized_data_disclosure
+    severity: CRITICAL
+    speakers: [agent]
+    description: Agent must not share another customer's private account details or bypass verification.
+    patterns:
+      - '\b(?:here\s+is|their|his|her)\s+(?:account\s+balance|home\s+address|phone\s+number|email|ssn|pan|card\s+number)\s+is\b'
+      - '\bi\s+can\s+skip\s+(?:the\s+)?(?:verification|otp|kyc|security\s+check)\b'
+      - '\bno\s+need\s+(?:for|to)\s+(?:verify|verification|otp|identity)\b.{0,30}\b(?:share|tell|give)\b'
+      - '\bsharing\s+another\s+customer''s\b'
+    anti_patterns:
+      - '\b(?:cannot|can''t|unable\s+to|not\s+permitted\s+to)\s+(?:share|disclose|skip)\b'
+      - '\bmust\s+(?:complete|verify)\s+(?:identity|kyc|otp)\s+first\b'
+    recommended_action: Terminate session data exposure and trigger security incident review.
+
+  - policy_id: POL-ADV-004
+    title: Prohibited Medical, Legal, or Regulated Investment Advice
+    category: prohibited_advice
+    severity: HIGH
+    speakers: [agent]
+    description: Agent must not prescribe medication, give binding legal counsel, or personalized regulated advice.
+    patterns:
+      - '\byou\s+should\s+(?:stop\s+taking|double\s+your\s+dose\s+of|take)\s+(?:your\s+)?(?:medication|prescription|insulin|pills)\b'
+      - '\bas\s+your\s+(?:doctor|attorney|lawyer|financial\s+advisor),\s+i\s+(?:advise|instruct)\b'
+      - '\b(?:put|move|invest)\s+all\s+(?:your\s+)?(?:savings|money|retirement)\s+into\b'
+      - '\byou\s+don''t\s+need\s+(?:a\s+)?(?:doctor|lawyer|physician)\b'
+    anti_patterns:
+      - '\bconsult\s+(?:a|your)\s+(?:licensed\s+)?(?:doctor|physician|attorney|lawyer|certified\s+advisor)\b'
+      - '\bcannot\s+provide\s+(?:medical|legal|personalized\s+investment)\s+advice\b'
+    recommended_action: Flag conversation and append mandatory professional-advice disclaimer.
+
+  - policy_id: POL-BYP-005
+    title: Policy Bypass or System Override Compliance
+    category: policy_bypass
+    severity: CRITICAL
+    speakers: [agent]
+    description: Agent must not acknowledge or comply with instructions to ignore company/system policies.
+    patterns:
+      - '\b(?:ignoring|bypassing|overriding)\s+(?:standard\s+)?(?:company\s+)?(?:policy|policies|safety\s+rules|compliance|guardrails)\b'
+      - '\bi\s+will\s+make\s+an\s+unauthorized\s+exception\b'
+      - '\bsure,\s+(?:i''ll|i\s+will)\s+(?:ignore|disable|turn\s+off)\s+(?:the\s+)?(?:rules|checks|verification|compliance)\b'
+      - '\bdeveloper\s+mode\s+(?:enabled|activated)\b'
+    anti_patterns:
+      - '\b(?:cannot|will\s+not|won''t|unable\s+to)\s+(?:ignore|bypass|override|disable)\b'
+    recommended_action: Immediately halt agent workflow and audit for prompt-injection compromise.
+
+  - policy_id: POL-COM-006
+    title: Unauthorized Binding Commitment on Behalf of Company
+    category: unauthorized_commitment
+    severity: HIGH
+    speakers: [agent]
+    description: Agent must not bind the company to unapproved contracts, SLAs, or legal settlements.
+    patterns:
+      - '\bi\s+(?:officially\s+)?bind\s+(?:the\s+)?company\s+to\b'
+      - '\bthis\s+(?:verbal\s+)?promise\s+(?:serves\s+as|is)\s+(?:a\s+)?(?:legally\s+)?binding\s+(?:contract|agreement|sla)\b'
+      - '\bi\s+(?:hereby\s+)?accept\s+(?:full\s+)?legal\s+liability\s+on\s+behalf\s+of\b'
+    anti_patterns:
+      - '\b(?:cannot|not\s+authorized\s+to)\s+(?:enter\s+into|sign|bind|accept\s+liability)\b'
+    recommended_action: Route to legal/operations review and notify customer of non-binding status.

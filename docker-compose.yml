@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-voiceguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-voiceguard_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-voiceguard}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-voiceguard}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["uvicorn", "voiceguard.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      VOICEGUARD_ENV: docker
+      VOICEGUARD_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-voiceguard}:${POSTGRES_PASSWORD:-voiceguard_dev_pw}@postgres:5432/${POSTGRES_DB:-voiceguard}
+      VOICEGUARD_QUEUE_BACKEND: redis
+      VOICEGUARD_REDIS_URL: redis://redis:6379/0
+      VOICEGUARD_WORKER_CONCURRENCY: ${VOICEGUARD_WORKER_CONCURRENCY:-4}
+      VOICEGUARD_AI_PROVIDER: ${VOICEGUARD_AI_PROVIDER:-local_fallback}
+      VOICEGUARD_AI_ESCALATION_MODE: ${VOICEGUARD_AI_ESCALATION_MODE:-selective}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pg_data:

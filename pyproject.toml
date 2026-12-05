@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voiceguard-ai"
+version = "1.0.0"
+description = "Autonomous Voice Agent Safety, Compliance & Runtime Verification Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.141.1",
+    "uvicorn==0.52.4",
+    "pydantic==2.13.5",
+    "SQLAlchemy==2.0.52",
+    "psycopg2-binary==2.9.12",
+    "httpx==0.28.1",
+    "PyYAML==6.0.3",
+    "scikit-learn==1.9.0",
+    "numpy==2.5.3",
+    "python-dotenv==1.2.3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.1.1"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+addopts = "-q"
