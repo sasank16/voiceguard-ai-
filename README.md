@@ -85,14 +85,6 @@ Open `http://localhost:8000` in your browser (or run `npm run dev` inside `front
 cp .env.example .env
 docker compose up --build
 ```
-
----
-
-## Known Limitations
-* Local benchmarks run on SQLite WAL, where a single writer lock caps concurrent write throughput (~14–16 end-to-end calls/sec vs. ~200+ in-memory pipeline calls/sec). Production deployments should point `VOICEGUARD_DATABASE_URL` to PostgreSQL and `VOICEGUARD_QUEUE_BACKEND=redis`.
-* The offline `local_fallback` analyzer uses TF-IDF + multi-turn discourse rules rather than a generative LLM; novel paraphrased idioms outside training phrases may require configuring `OPENAI_API_KEY` or `GEMINI_API_KEY`.
-* Docker Compose multi-container execution should be verified in an environment with Docker Engine installed (Docker CLI was not present on the local Windows build host).
-
 ---
 
 ## Further Documentation
